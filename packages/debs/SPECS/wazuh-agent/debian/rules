@@ -28,7 +28,7 @@ export VCPKG_BINARY_SOURCES=""
 export VCPKG_FORCE_SYSTEM_BINARIES=""
 
 %:
-	dh $@
+	dh $@ --with=sysuser
 
 override_dh_shlibdeps:
 

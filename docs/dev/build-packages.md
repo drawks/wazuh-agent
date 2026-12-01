@@ -73,6 +73,8 @@ wazuh# cd packages
 - For RPM packages, we use the following architecture equivalences:
     * amd64 -> x86_64
     * arm64 -> aarch64
+- RPM packages target supported RPM-family distributions at major version 8 and newer; Debian packages target Debian 13 (Trixie) and newer. Package build images use these minimum versions.
+- The `wazuh` system user and group are declared through sysusers metadata and are not deleted when the package is removed. Service lifecycle is delegated to the distribution's RPM or Debian helpers; package removal must not recursively delete operator-managed configuration or runtime data.
 
 
 ## Mac OS Packages

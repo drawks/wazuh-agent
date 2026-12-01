@@ -35,6 +35,8 @@ setup_build(){
     else
         sed -i "s:export INSTALLATION_DIR=.*:export INSTALLATION_DIR=${INSTALLATION_PATH}:g" ${sources_dir}/debian/rules
     fi
+    conffile_prefix="${INSTALLATION_PATH%/}"
+    printf '%s\n' "${conffile_prefix}/etc/wazuh-agent/wazuh-agent.yml" > "${sources_dir}/debian/conffiles"
 }
 
 set_debug(){

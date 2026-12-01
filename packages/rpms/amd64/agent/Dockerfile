@@ -1,20 +1,15 @@
-FROM centos:7
+FROM almalinux:8
 
 # Install all the necessary tools to build the packages
-RUN rm /etc/yum.repos.d/* && echo "exactarch=1" >> /etc/yum.conf
-COPY CentOS-Base.repo /etc/yum.repos.d/CentOS-Base.repo
-RUN rpm --import /etc/pki/rpm-gpg/RPM-GPG-KEY-CentOS-7
-RUN yum clean all && yum update -y
-
-RUN yum install -y gcc make wget git openssh-clients sudo gnupg \
-    libdb-devel libtool policycoreutils-python epel-release \
-    redhat-rpm-config rpm-devel autopoint nspr-devel nss-devel \
-    db4-devel rpm-build bison sharutils lzo-devel e2fsprogs-devel \
-    libacl-devel libattr-devel openssl-devel kexec-tools \
-    libarchive-devel elfutils-libelf-devel patchelf elfutils-devel \
-    libgcrypt-devel file-devel gettext-devel curl-devel systemd-devel
-
-RUN yum-builddep python34 -y
+RUN dnf -y update && dnf install -y epel-release && \
+    dnf install -y gcc make wget git openssh-clients sudo gnupg \
+    libdb-devel libtool policycoreutils-python-utils \
+    redhat-rpm-config rpm-devel rpm-build autopoint nspr-devel nss-devel \
+    bison sharutils lzo-devel e2fsprogs-devel libacl-devel libattr-devel \
+    openssl-devel kexec-tools libarchive-devel elfutils-libelf-devel \
+    patchelf elfutils-devel libgcrypt-devel file-devel gettext-devel \
+    curl-devel systemd-devel systemd-rpm-macros epel-rpm-macros-systemd \
+    python3-devel && dnf clean all
 
 RUN wget https://ftp.gnu.org/gnu/gcc/gcc-13.2.0/gcc-13.2.0.tar.gz && \
     tar xzf gcc-13.2.0.tar.gz  && cd gcc-13.2.0/ && \
@@ -69,6 +64,7 @@ RUN mkdir -p /usr/local/var/lib/rpm && \
     cp /var/lib/rpm/Packages /usr/local/var/lib/rpm/Packages && \
     /usr/local/bin/rpm --rebuilddb && rm -rf /root/rpmbuild
 
-RUN rpmkeys --import "http://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF" && \
-    su -c 'curl https://download.mono-project.com/repo/centos7-stable.repo | tee /etc/yum.repos.d/mono-centos7-stable.repo' && \
-    yum install mono-devel -y
+RUN rpmkeys --import "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF" && \
+    curl -fsSL https://download.mono-project.com/repo/centos8-stable.repo \
+        -o /etc/yum.repos.d/mono-centos8-stable.repo && \
+    dnf install -y mono-devel && dnf clean all

@@ -18,12 +18,15 @@ Release:     %{_release}
 License:     GPL
 Group:       System Environment/Daemons
 Source0:     %{name}-%{version}.tar.gz
+Source1:     wazuh-agent.sysusers
 URL:         https://www.wazuh.com/
 BuildRoot:   %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 Vendor:      Wazuh, Inc <info@wazuh.com>
 Packager:    Wazuh, Inc <info@wazuh.com>
-Requires(pre):    /usr/sbin/groupadd /usr/sbin/useradd
-Requires(postun): /usr/sbin/groupdel /usr/sbin/userdel
+BuildRequires: systemd-rpm-macros
+BuildRequires: epel-rpm-macros-systemd
+%{?systemd_requires}
+%sysusers_requires_compat
 AutoReqProv: no
 
 ExclusiveOS: linux
@@ -47,45 +50,15 @@ fi
 rm -fr %{buildroot}
 cmake --install "$(pwd)/src/build" --prefix %{buildroot}%{_localstatedir}
 install -D /usr/lib/systemd/system/wazuh-agent.service %{buildroot}%{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
+install -D -m 0644 %{SOURCE1} %{buildroot}%{_prefix}/lib/sysusers.d/wazuh-agent.conf
 sed -i "s|%{buildroot}%{_localstatedir}|/|g" %{buildroot}%{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
 exit 0
 
 %pre
-# Create the wazuh group if it doesn't exists
-if command -v getent > /dev/null 2>&1 && ! getent group wazuh > /dev/null 2>&1; then
-  groupadd -r wazuh
-elif ! getent group wazuh > /dev/null 2>&1; then
-  groupadd -r wazuh
-fi
-
-# Create the wazuh user if it doesn't exists
-if ! getent passwd wazuh > /dev/null 2>&1; then
-  useradd -g wazuh -G wazuh -d %{_localstatedir} -r -s /sbin/nologin wazuh
-fi
-
-## STOP AGENT HERE IF IT EXIST
-if command -v systemctl > /dev/null 2>&1 && systemctl > /dev/null 2>&1 && systemctl is-active --quiet wazuh-agent > /dev/null 2>&1; then
-  systemctl stop wazuh-agent > /dev/null 2>&1
-# Check for SysV
-elif command -v service > /dev/null 2>&1 && service wazuh-agent status 2>/dev/null | grep "is running" > /dev/null 2>&1; then
-  service wazuh-agent stop > /dev/null 2>&1
-elif /usr/share/wazuh-agent/bin/wazuh-agent --status 2>/dev/null | grep "is running" > /dev/null 2>&1; then
-  pid=$(ps -ef | grep "${BINARY_DIR}wazuh-agent" | grep -v grep | awk '{print $2}')
-  if [ -n "$pid" ]; then
-    kill -SIGTERM "$pid" 2>/dev/null
-  fi
-fi
+%sysusers_create_compat %{SOURCE1}
 
 %post
-# If the package is being upgraded
-
-# If the package is being installed
-if [ $1 = 1 ]; then
-  if command -v systemctl > /dev/null 2>&1 && systemctl > /dev/null 2>&1 && systemctl is-active --quiet wazuh-agent > /dev/null 2>&1; then
-    systemctl daemon-reload
-    systemctl enable wazuh-agent
-  fi
-fi
+%systemd_post wazuh-agent.service
 
 ## SCA RELATED
 
@@ -174,9 +147,6 @@ fi
 
 SCA_TMP_FILE="${SCA_TMP_DIR}/sca.files"
 if [ -r ${SCA_TMP_FILE} ]; then
-
-  rm -f %{_localstatedir}/ruleset/sca/* || true
-
   for sca_file in $(cat ${SCA_TMP_FILE}); do
     if [ -f ${SCA_BASE_DIR}/${sca_file} ]; then
       mv ${SCA_BASE_DIR}/${sca_file} %{_localstatedir}/ruleset/sca
@@ -185,69 +155,10 @@ if [ -r ${SCA_TMP_FILE} ]; then
 fi
 
 %preun
-if [ $1 = 0 ]; then
-  # Stop the services before uninstall the package
-  # Check for systemd
-  if command -v systemctl > /dev/null 2>&1 && systemctl > /dev/null 2>&1 && systemctl is-active --quiet wazuh-agent > /dev/null 2>&1; then
-    systemctl stop wazuh-agent > /dev/null 2>&1
-  # Check for SysV
-  elif command -v service > /dev/null 2>&1 && service wazuh-agent status 2>/dev/null | grep "is running" > /dev/null 2>&1; then
-    service wazuh-agent stop > /dev/null 2>&1
-  elif /usr/share/wazuh-agent/bin/wazuh-agent --status 2>/dev/null | grep "is running" > /dev/null 2>&1; then
-    pid=$(ps -ef | grep "${BINARY_DIR}wazuh-agent" | grep -v grep | awk '{print $2}')
-    if [ -n "$pid" ]; then
-      kill -SIGTERM "$pid" 2>/dev/null
-    fi
-  fi
-
-  # Remove the SELinux policy
-  if command -v getenforce > /dev/null 2>&1 && command -v semodule > /dev/null 2>&1; then
-    if [ $(getenforce) != "Disabled" ]; then
-      if (semodule -l | grep wazuh > /dev/null); then
-        semodule -r wazuh > /dev/null
-      fi
-    fi
-  fi
-  # Remove the service file for SUSE hosts
-  if [ -f /etc/os-release ]; then
-    sles=$(grep "\"sles" /etc/os-release)
-  elif [ -f /etc/SuSE-release ]; then
-    sles=$(grep "SUSE Linux Enterprise Server" /etc/SuSE-release)
-  fi
-  if [ ! -z "$sles" ]; then
-    rm -f /etc/init.d/wazuh-agent
-  fi
-
-  # Remove SCA files
-  rm -f %{_localstatedir}/ruleset/sca/*
-fi
+%systemd_preun wazuh-agent.service
 
 %postun
-# If the package is being uninstalled or we want to delete wazuh user and group
-if [ $1 = 0 ]; then
-  # Remove the wazuh user if it exists
-  if getent passwd wazuh > /dev/null 2>&1; then
-    userdel wazuh >/dev/null 2>&1
-  fi
-  # Remove the wazuh group if it exists
-  if command -v getent > /dev/null 2>&1 && getent group wazuh > /dev/null 2>&1; then
-    groupdel wazuh >/dev/null 2>&1
-  elif getent group wazuh > /dev/null 2>&1; then
-    groupdel wazuh >/dev/null 2>&1
-  fi
-
-  if [ $1 = 0 ];then
-    # Remove lingering folders and files
-    rm -rf %{_localstatedir}usr/share/wazuh-agent/bin/wazuh-agent
-    rm -f %{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
-    rm -rf %{_localstatedir}etc/wazuh-agent
-    rm -rf %{_localstatedir}var/lib/wazuh-agent
-  fi
-fi
-
-# posttrans code is the last thing executed in a install/upgrade
-%posttrans
-systemctl daemon-reload > /dev/null 2>&1
+%systemd_postun_with_restart wazuh-agent.service
 
 %clean
 rm -fr %{buildroot}
@@ -255,10 +166,11 @@ rm -fr %{buildroot}
 %files
 %defattr(-,root,root)
 %attr(750, root, wazuh) %{_localstatedir}usr/share/wazuh-agent/bin/wazuh-agent
-%attr(750, root, wazuh) %{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
+%attr(644, root, root) %{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
+%attr(644, root, root) %{_prefix}/lib/sysusers.d/wazuh-agent.conf
 %dir %attr(770, root, wazuh) %{_localstatedir}etc/wazuh-agent
 %dir %attr(750, root, wazuh) %{_localstatedir}var/lib/wazuh-agent
-%attr(750, root, wazuh) %{_localstatedir}etc/wazuh-agent/wazuh-agent.yml
+%config(noreplace) %attr(640, root, wazuh) %{_localstatedir}etc/wazuh-agent/wazuh-agent.yml
 %attr(440, wazuh, wazuh) %{_localstatedir}usr/share/wazuh-agent/VERSION.json
 
 %changelog
