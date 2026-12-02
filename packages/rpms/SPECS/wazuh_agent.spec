@@ -166,7 +166,7 @@ rm -fr %{buildroot}
 %files
 %defattr(-,root,root)
 %attr(750, root, wazuh) %{_localstatedir}usr/share/wazuh-agent/bin/wazuh-agent
-%attr(644, root, root) %{_localstatedir}usr/lib/systemd/system/wazuh-agent.service
+%{_unitdir}/wazuh-agent.service
 %attr(644, root, root) %{_prefix}/lib/sysusers.d/wazuh-agent.conf
 %dir %attr(770, root, wazuh) %{_localstatedir}etc/wazuh-agent
 %dir %attr(750, root, wazuh) %{_localstatedir}var/lib/wazuh-agent
