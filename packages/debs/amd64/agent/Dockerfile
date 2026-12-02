@@ -1,15 +1,12 @@
-FROM debian:10
+FROM debian:13
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y build-essential \
     curl wget git devscripts sudo libssl-dev unzip zip \
     tar pkg-config autopoint libtool gettext ninja-build \
-    libsystemd-dev selinux-basics debhelper \
-    && rm -rf /var/lib/apt/lists/*
-
-RUN echo "deb http://ftp.de.debian.org/debian bullseye main" >>/etc/apt/sources.list && \
-    apt-get update && apt-get install -y g++-10 && rm -rf /var/lib/apt/lists/*
+    libsystemd-dev selinux-basics debhelper dh-sysuser mono-devel \
+    python3-jinja2 && rm -rf /var/lib/apt/lists/*
 
 RUN wget https://ftp.gnu.org/gnu/gcc/gcc-13.2.0/gcc-13.2.0.tar.gz && \
     tar xzf gcc-13.2.0.tar.gz  && cd gcc-13.2.0/ && \
@@ -31,11 +28,5 @@ RUN curl -OL https://github.com/Kitware/CMake/releases/download/v3.30.3/cmake-3.
     cd / && rm -rf cmake-*
 
 RUN git config --global --add safe.directory /wazuh-local-src
-
-RUN apt update && apt install dirmngr gnupg apt-transport-https ca-certificates -y && \
-    apt-key adv --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 3FA7E0328081BFF6A14DA29AA6A19B38D3D831EF && \
-    sh -c 'echo "deb https://download.mono-project.com/repo/debian stable-buster main" > /etc/apt/sources.list.d/mono-official-stable.list' && \
-    apt update && apt install mono-devel pip -y && \
-    pip install jinja2
 
 RUN curl -o /usr/local/bin/nuget https://dist.nuget.org/win-x86-commandline/v6.10.2/nuget.exe

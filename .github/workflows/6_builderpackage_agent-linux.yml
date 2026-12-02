@@ -189,7 +189,7 @@ jobs:
     timeout-minutes: 50
     strategy:
         matrix:
-          distro_name: ["ubuntu:20.04", "ubuntu:24.04", "debian:12", "debian:11"]
+          distro_name: ["debian:13", "ubuntu:24.04"]
     name: Test DEB Wazuh agent Linux package - ${{ inputs.architecture }} - ${{ inputs.source_reference }} - ${{ inputs.id }}
 
     steps:
@@ -213,7 +213,14 @@ jobs:
     timeout-minutes: 50
     strategy:
         matrix:
-          distro_name: ["fedora:42", "fedora:41", "amazonlinux:2023", "amazonlinux:2", "redhat/ubi8"]
+          distro_name:
+            - "almalinux:8"
+            - "amazonlinux:2023"
+            - "fedora:44"
+            - "fedora:45"
+            - "quay.io/centos/centos:stream10"
+            - "redhat/ubi8"
+            - "rockylinux:8"
     name: Test RPM Wazuh agent Linux package - ${{ inputs.architecture }} - ${{ inputs.source_reference }} - ${{ inputs.id }}
 
     steps:

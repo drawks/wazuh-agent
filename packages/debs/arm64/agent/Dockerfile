@@ -1,15 +1,12 @@
-FROM arm64v8/debian:10
+FROM --platform=linux/arm64 debian:13
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y build-essential \
     curl wget git devscripts sudo libssl-dev unzip zip \
     tar pkg-config autopoint libtool gettext ninja-build \
-    libsystemd-dev selinux-basics debhelper nuget \
+    libsystemd-dev selinux-basics debhelper dh-sysuser mono-devel \
     && rm -rf /var/lib/apt/lists/*
-
-RUN echo "deb http://ftp.de.debian.org/debian bullseye main" >>/etc/apt/sources.list && \
-    apt-get update && apt-get install -y g++-10 && rm -rf /var/lib/apt/lists/*
 
 RUN wget https://ftp.gnu.org/gnu/gcc/gcc-13.2.0/gcc-13.2.0.tar.gz && \
     tar xzf gcc-13.2.0.tar.gz  && cd gcc-13.2.0/ && \
@@ -31,7 +28,3 @@ RUN curl -OL https://github.com/Kitware/CMake/releases/download/v3.30.3/cmake-3.
     cd / && rm -rf cmake-*
 
 RUN git config --global --add safe.directory /wazuh-local-src
-
-RUN git clone https://github.com/mono/mono.git && cd mono && \
-    ./autogen.sh --prefix=/usr/local && make -j $(nproc) && make install -j $(nproc) && \
-    cd .. && rm -rf mono && update-ca-certificates && cert-sync /etc/ssl/certs/ca-certificates.crt
