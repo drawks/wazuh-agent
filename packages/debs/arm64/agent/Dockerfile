@@ -1,4 +1,4 @@
-FROM debian:13
+FROM --platform=linux/arm64 debian:13
 
 ENV DEBIAN_FRONTEND=noninteractive
 
