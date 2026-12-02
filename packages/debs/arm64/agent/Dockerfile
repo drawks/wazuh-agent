@@ -5,7 +5,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y build-essential \
     curl wget git devscripts sudo libssl-dev unzip zip \
     tar pkg-config autopoint libtool gettext ninja-build \
-    libsystemd-dev selinux-basics debhelper dh-sysuser nuget mono-devel \
+    libsystemd-dev selinux-basics debhelper dh-sysuser mono-devel \
     && rm -rf /var/lib/apt/lists/*
 
 RUN wget https://ftp.gnu.org/gnu/gcc/gcc-13.2.0/gcc-13.2.0.tar.gz && \
