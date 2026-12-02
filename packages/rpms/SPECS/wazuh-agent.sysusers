@@ -1,2 +1,2 @@
 g wazuh -
-u wazuh -:wazuh "Wazuh agent" - /usr/sbin/nologin
+u wazuh - "Wazuh agent" - /usr/sbin/nologin
