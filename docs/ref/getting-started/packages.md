@@ -8,31 +8,43 @@ This document provides a list of available packages for different operating syst
 
 | Distribution | Version       | Architectures | Packages |
 |-------------|--------------|--------------|----------|
-| Red Hat     | 7 and later  | x86_64       |          |
+| Red Hat     | 8 and later  | x86_64       |          |
 | Red Hat     | 8 and later  | aarch64      |          |
 
 ### CentOS
 
 | Distribution     | Version       | Architectures | Packages |
 |------------------|---------------|---------------|----------|
-| CentOS           | 7 and later   | x86_64        |          |
-| CentOS           | 8             | aarch64       |          |
-| CentOS Stream    | 9 and later   | x86_64        |          |
-| CentOS Stream    | 9 and later   | aarch64       |          |
+| CentOS Stream    | 10 and later  | x86_64        |          |
+| CentOS Stream    | 10 and later  | aarch64       |          |
+
+### Rocky Linux
+
+| Distribution | Version       | Architectures | Packages |
+|-------------|--------------|---------------|----------|
+| Rocky Linux | 8 and later  | x86_64        |          |
+| Rocky Linux | 8 and later  | aarch64       |          |
+
+### AlmaLinux
+
+| Distribution | Version       | Architectures | Packages |
+|-------------|--------------|---------------|----------|
+| AlmaLinux   | 8 and later  | x86_64        |          |
+| AlmaLinux   | 8 and later  | aarch64       |          |
 
 ### Debian
 
 | Distribution | Version       | Architectures | Packages |
 |-------------|----------------|---------------|----------|
-| Debian      | 10 and later   | x86_64        |          |
-| Debian      | 11 and later   | aarch64       |          |
+| Debian      | 13 and later   | x86_64        |          |
+| Debian      | 13 and later   | aarch64       |          |
 
 ### Ubuntu
 
 | Distribution | Version        | Architectures | Packages |
 |-------------|-----------------|---------------|----------|
-| Ubuntu      | 20.04 and later | x86_64        |          |
-| Ubuntu      | 20.04 and later | aarch64       |          |
+| Ubuntu      | 22.04 and later | x86_64        |          |
+| Ubuntu      | 22.04 and later | aarch64       |          |
 
 ### Oracle Linux
 
@@ -45,8 +57,8 @@ This document provides a list of available packages for different operating syst
 
 | Distribution    | Version      | Architectures | Packages |
 |-----------------|--------------|---------------|----------|
-| Amazon Linux    | 2 and later  | x86_64        |          |
-| Amazon Linux    | 2 and later  | aarch64       |          |
+| Amazon Linux    | 2023 and later | x86_64        |          |
+| Amazon Linux    | 2023 and later | aarch64       |          |
 
 ### openSUSE
 
@@ -66,8 +78,8 @@ This document provides a list of available packages for different operating syst
 
 | Distribution | Version      | Architectures | Packages |
 |--------------|--------------|---------------|----------|
-| Fedora       | 40 and later | x86_64        |          |
-| Fedora       | 40 and later | aarch64       |          |
+| Fedora       | 44 and later | x86_64        |          |
+| Fedora       | 44 and later | aarch64       |          |
 
 ## Windows Versions
 
