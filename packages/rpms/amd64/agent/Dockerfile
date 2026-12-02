@@ -1,7 +1,8 @@
 FROM almalinux:8
 
 # Install all the necessary tools to build the packages
-RUN dnf -y update && dnf install -y epel-release && \
+RUN dnf -y update && dnf install -y epel-release dnf-plugins-core && \
+    dnf config-manager --set-enabled powertools && \
     dnf install -y gcc make wget git openssh-clients sudo gnupg \
     libdb-devel libtool policycoreutils-python-utils \
     redhat-rpm-config rpm-devel rpm-build autopoint nspr-devel nss-devel \
