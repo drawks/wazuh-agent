@@ -15,8 +15,8 @@ This document provides a list of available packages for different operating syst
 
 | Distribution     | Version       | Architectures | Packages |
 |------------------|---------------|---------------|----------|
-| CentOS Stream    | 10 and later  | x86_64        |          |
-| CentOS Stream    | 10 and later  | aarch64       |          |
+| CentOS Stream    | 9 and later   | x86_64        |          |
+| CentOS Stream    | 9 and later   | aarch64       |          |
 
 ### Rocky Linux
 
